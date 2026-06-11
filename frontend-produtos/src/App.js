@@ -40,54 +40,103 @@ function App() {
     });
   }
 
-  /*
-   * TODO 1 — Implementar cadastro de produto
-   * - Enviar POST para http://localhost:8080/produtos.
-   * - Usar JSON no corpo da requisição.
-   * - Recarregar a lista após cadastrar.
-   * - Limpar o formulário.
-   */
+  // Cadastro de produto via POST /produtos.
   async function cadastrarProduto(evento) {
     evento.preventDefault();
-    setMensagem("Cadastro ainda não implementado.");
+
+    try {
+      const resposta = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...produto, preco: Number(produto.preco) })
+      });
+
+      if (!resposta.ok) {
+        setMensagem("Erro ao cadastrar produto.");
+        return;
+      }
+
+      await carregarProdutos();
+      limparFormulario();
+      setMensagem("Produto cadastrado com sucesso.");
+    } catch (erro) {
+      setMensagem("Erro ao cadastrar produto.");
+    }
   }
 
-  /*
-   * TODO 2 — Implementar busca por ID
-   * - Enviar GET para http://localhost:8080/produtos/{id}.
-   * - Se encontrar, exibir o produto na área de resultado.
-   * - Se não encontrar, exibir mensagem de erro.
-   */
+  // Busca por ID via GET /produtos/{id}.
   async function buscarProdutoPorId() {
-    setMensagem("Busca por ID ainda não implementada.");
+    if (!idBusca) {
+      setMensagem("Informe um ID para buscar.");
+      return;
+    }
+
+    try {
+      const resposta = await fetch(`${API_URL}/${idBusca}`);
+
+      if (!resposta.ok) {
+        setProdutoEncontrado(null);
+        setMensagem("Produto não encontrado.");
+        return;
+      }
+
+      const dados = await resposta.json();
+      setProdutoEncontrado(dados);
+      setMensagem("");
+    } catch (erro) {
+      setProdutoEncontrado(null);
+      setMensagem("Erro ao buscar produto.");
+    }
   }
 
-  /*
-   * TODO 3 — Implementar carregamento para edição
-   * - Ao clicar em Editar, preencher o formulário com os dados do produto.
-   * - O formulário deve permitir atualizar o produto posteriormente.
-   */
+  // Carrega o produto selecionado no formulário, incluindo o id para o PUT.
   function prepararEdicao(produtoSelecionado) {
-    setMensagem("Edição ainda não implementada.");
+    setProduto(produtoSelecionado);
+    setMensagem("Editando produto. Clique em Atualizar para salvar.");
   }
 
-  /*
-   * TODO 4 — Implementar atualização com PUT
-   * - Caso exista um ID no produto atual, enviar PUT para /produtos/{id}.
-   * - Recarregar a lista após atualizar.
-   * - Limpar o formulário.
-   */
+  // Atualização via PUT /produtos/{id}, usando o id carregado em prepararEdicao.
   async function atualizarProduto() {
-    setMensagem("Atualização ainda não implementada.");
+    if (!produto.id) {
+      setMensagem("Selecione um produto na lista (Editar) antes de atualizar.");
+      return;
+    }
+
+    try {
+      const resposta = await fetch(`${API_URL}/${produto.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...produto, preco: Number(produto.preco) })
+      });
+
+      if (!resposta.ok) {
+        setMensagem("Erro ao atualizar produto.");
+        return;
+      }
+
+      await carregarProdutos();
+      limparFormulario();
+      setMensagem("Produto atualizado com sucesso.");
+    } catch (erro) {
+      setMensagem("Erro ao atualizar produto.");
+    }
   }
 
-  /*
-   * TODO 5 — Implementar exclusão com DELETE
-   * - Enviar DELETE para /produtos/{id}.
-   * - Recarregar a lista após excluir.
-   */
+  // Exclusão via DELETE /produtos/{id}.
   async function excluirProduto(id) {
-    setMensagem("Exclusão ainda não implementada.");
+    try {
+      const resposta = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+
+      if (!resposta.ok) {
+        setMensagem("Erro ao excluir produto.");
+        return;
+      }
+
+      await carregarProdutos();
+      setMensagem("Produto excluído com sucesso.");
+    } catch (erro) {
+      setMensagem("Erro ao excluir produto.");
+    }
   }
 
   function limparFormulario() {
